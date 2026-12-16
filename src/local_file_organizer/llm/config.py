@@ -4,7 +4,7 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class OllamaConfig:
     base_url: str = "http://localhost:11434"
-    model: str = "qwen3:1.7b"
+    model: str = "qwen3.5:2b"
     timeout_seconds: float = 120
     def __post_init__(self) -> None:
         if not self.base_url.strip():
@@ -24,7 +24,7 @@ class OllamaConfig:
             ).rstrip("/"),
             model= os.getenv(
                 "OLLAMA_MODEL",
-                "qwen3:1.7b",
+                "qwen3.5:2b",
             ),
             timeout_seconds=float(
                 os.getenv("OLLAMA_TIMEOUT_SECONDS","120")

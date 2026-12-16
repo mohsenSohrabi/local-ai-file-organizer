@@ -5,7 +5,7 @@ from local_file_organizer.llm.config import OllamaConfig
 
 MessageRole = Literal["system","user","assistant"]
 
-@dataclass
+@dataclass(frozen=True)
 class ChatMessage:
     role:MessageRole
     content: str
@@ -26,7 +26,7 @@ class OllamaClient:
             *,
             transport: httpx.BaseTransport | None = None
     ) -> None:
-        self.config = self.config or OllamaConfig.from_env()
+        self.config = config or OllamaConfig.from_env()
         self._http_client = httpx.Client(
             base_url= self.config.base_url,
             timeout=self.config.timeout_seconds,
