@@ -141,3 +141,36 @@ def test_chat_handles_connection_error():
             client.chat([
                 ChatMessage(role="user", content="Hello"),
             ])
+
+def test_chat_sends_json_schema():
+    import json
+
+    schema = {
+        "type": "object",
+        "properties": {
+            "category": {"type": "string"},
+            "confidence": {"type": "number"},
+        },
+        "required": ["category", "confidence"],
+    }
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        payload = json.loads(request.content)
+
+        assert payload["format"] == schema
+
+        return httpx.Response(
+            200,
+            json={
+                "message": {
+                    "role": "assistant",
+                    "content": '{"category": "documents", "confidence": 0.9}',
+                }
+            },
+        )
+
+    with create_client(handler) as client:
+        client.chat(
+            [ChatMessage(role="user", content="Classify a file")],
+            response_format=schema,
+        )

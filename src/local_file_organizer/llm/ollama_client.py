@@ -27,9 +27,17 @@ class OllamaClient:
             transport: httpx.BaseTransport | None = None
     ) -> None:
         self.config = config or OllamaConfig.from_env()
+
+        timeout = httpx.Timeout(
+            connect=5.0,
+            read=self.config.timeout_seconds,
+            write=30.0,
+            pool=5.0,
+        )
+
         self._http_client = httpx.Client(
             base_url= self.config.base_url,
-            timeout=self.config.timeout_seconds,
+            timeout=timeout,
             transport=transport
         )
 
@@ -38,7 +46,10 @@ class OllamaClient:
         self,
         messages: list[ChatMessage],
         *,
-        temperature: float | None = None 
+        temperature: float | None = None,
+        response_format: str | dict | None = None,
+        think: bool | None = None
+
     ) -> str:
         """
         Send messages to Ollama abd resturn the assistance's response
@@ -56,15 +67,22 @@ class OllamaClient:
                 }
                 for message in messages
             ],
-            "stream": False   
+            "stream": False,
+            "think":(
+                self.config.think if think is None else think
+            ),  
         }
 
         if temperature is not None:
             payload["options"] = {"temperature":temperature}
+
+        if response_format is not None:
+            payload["format"] = response_format
+            
         try:
             response = self._http_client.post(
                 "/api/chat",
-                json=payload
+                json=payload,
             )
 
             response.raise_for_status()
@@ -91,6 +109,7 @@ class OllamaClient:
                 raise TypeError("Response content is not a string")
 
             return content
+        
         except (ValueError, KeyError, TypeError) as exc:
             raise OllamaResponseError(
                 "Ollama returned an invalid chat response"
