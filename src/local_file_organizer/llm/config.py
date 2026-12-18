@@ -1,6 +1,8 @@
 import os 
 from dataclasses import dataclass
+from dotenv import load_dotenv
 
+load_dotenv()
 
 def _read_bool_env(name:str, default:bool)->bool:
     """Read a boolean environment variable."""
